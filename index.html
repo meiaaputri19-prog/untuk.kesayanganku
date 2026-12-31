@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>happy new year, my beloved 🤍</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Playfair Display for romantic headings & Inter for clean readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        midnight: '#090d1a',
+                        deepnavy: '#11182c',
+                        warmgold: '#e6c280',
+                        softgold: '#f5dfb3',
+                        cream: '#fdfaf3',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom base styles and smooth transitions */
+        body {
+            background-color: #090d1a;
+            color: #fdfaf3;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background canvas fixed behind all content */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism warm card effect */
+        .glass-card {
+            background: rgba(17, 24, 44, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(230, 194, 128, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glow-card {
+            background: rgba(230, 194, 128, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(230, 194, 128, 0.35);
+            box-shadow: 0 0 25px rgba(230, 194, 128, 0.12);
+        }
+
+        /* Subtle gold text gradient */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #f5dfb3 0%, #e6c280 50%, #c89d54 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Smooth reveal transitions */
+        .fade-transition {
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hidden-state {
+            opacity: 0;
+            transform: translateY(28px) scale(0.97);
+            pointer-events: none;
+        }
+
+        .visible-state {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(230, 194, 128, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative flex flex-col items-center justify-center selection:bg-warmgold/30 selection:text-cream">
+
+    <!-- Starry Sky & Fireworks Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- Custom Toast Notification (replaces alert/confirm) -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full glass-card border-warmgold/40 text-softgold text-sm font-medium shadow-lg transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none flex items-center gap-2">
+        <span id="toastText">Pesan tersimpan ✨</span>
+    </div>
+
+    <!-- Floating Ambient Music Toggle Button -->
+    <button
+        id="musicToggleBtn"
+        type="button"
+        aria-label="Toggle background music"
+        class="fixed top-5 right-5 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full glass-card border-warmgold/35 text-softgold text-xs font-medium hover:bg-warmgold/15 active:scale-95 transition-all cursor-pointer shadow-lg"
+    >
+        <!-- Playing Icon (spinning subtle disc / music note) -->
+        <span id="musicIconOn" class="hidden items-center justify-center w-4 h-4 relative">
+            <span class="absolute inset-0 rounded-full border border-softgold/50 animate-ping opacity-40"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 relative text-softgold" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+            </svg>
+        </span>
+        <!-- Muted Icon -->
+        <span id="musicIconOff" class="flex items-center justify-center w-4 h-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-cream/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+                <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2"/>
+            </svg>
+        </span>
+        <span id="musicLabel" class="tracking-wide text-[11px] text-cream/75">muted</span>
+    </button>
+
+    <!-- Main Container -->
+    <main class="relative z-10 w-full max-w-2xl px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center justify-center min-h-screen">
+
+        <!-- 1. WELCOME SCREEN / ENVELOPE -->
+        <section id="welcomeScreen" class="w-full flex flex-col items-center text-center fade-transition visible-state">
+            <div class="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-warmgold/30 bg-warmgold/10 text-softgold text-xs tracking-[0.2em] uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-warmgold animate-pulse"></span>
+                31 Desember 2026 → 2027
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-semibold text-gold-gradient mb-4 tracking-tight leading-tight">
+                happy new year,<br>my beloved
+            </h1>
+            <p class="text-cream/70 text-sm sm:text-base max-w-md mb-10 font-light leading-relaxed">
+                Ada sedikit ucapan kecil di malam pergantian tahun ini. Buka pelan-pelan ya, sayang.
+            </p>
+
+            <!-- Interactive Envelope Card Button -->
+            <button id="openCardBtn" class="group relative w-full max-w-xs sm:max-w-sm rounded-3xl p-[1px] bg-gradient-to-br from-warmgold/60 via-warmgold/20 to-transparent hover:from-softgold hover:via-warmgold/40 transition-all duration-500 animate-float focus:outline-none focus:ring-2 focus:ring-warmgold/50 cursor-pointer">
+                <div class="relative bg-deepnavy/90 backdrop-blur-xl rounded-[23px] px-8 py-10 flex flex-col items-center gap-5 overflow-hidden">
+                    <!-- Subtle ambient glow inside button -->
+                    <div class="absolute -top-12 -right-12 w-32 h-32 bg-warmgold/15 rounded-full blur-2xl group-hover:bg-warmgold/25 transition-all duration-500"></div>
+                    <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-softgold/10 rounded-full blur-2xl"></div>
+
+                    <!-- Envelope SVG Icon -->
+                    <div class="w-16 h-16 rounded-2xl bg-warmgold/15 border border-warmgold/30 flex items-center justify-center text-softgold group-hover:scale-110 transition-transform duration-500 shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                        </svg>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <span class="block font-medium text-cream text-base sm:text-lg tracking-wide group-hover:text-softgold transition-colors">
+                            buka kartu 🤍
+                        </span>
+                        <span class="block text-xs text-cream/50 font-light">
+                            Ketuk untuk membuka pesan
+                        </span>
+                    </div>
+                </div>
+            </button>
+        </section>
+
+        <!-- 2. MAIN GREETING CARD & REPLY SECTION (Initially hidden) -->
+        <section id="mainContent" class="hidden w-full flex-col gap-6 sm:gap-8 fade-transition hidden-state">
+            
+            <!-- Header -->
+            <div class="text-center space-y-2 mb-1">
+                <p class="text-warmgold/90 text-xs tracking-[0.25em] uppercase font-medium">Selamat Tahun Baru</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-gold-gradient">
+                    happy new year, my beloved 🤍
+                </h2>
+                <p class="text-cream/60 text-xs sm:text-sm font-light">khusus untuk kesayanganku</p>
+            </div>
+
+            <!-- Main Heartfelt Letter Card -->
+            <article class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <!-- Decorative corner accents -->
+                <div class="absolute top-0 right-0 w-40 h-40 bg-warmgold/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Decorative quote mark -->
+                <div class="text-warmgold/30 font-serif text-6xl leading-none mb-2 select-none">“</div>
+
+                <!-- Exact requested heartfelt lowercase message -->
+                <p class="relative z-10 text-cream/95 text-[15px] sm:text-base leading-[1.95] font-light tracking-wide lowercase whitespace-pre-line">
+happy new year sayang, terimakasih ya udah bertahan sampai sekarang, aku bahagia banget bisa ketemu km di tahun ini, hal yg paling aku syukuri tahun ini bisa ketemu kamu, dan aku bahagia banget karena masih bareng sama km terus, semoga di tahun tahun berikutnya kita masih bareng bareng terus ya sayang, semoga hubungan kita bisa jadi lebih baik dari tahun sebelumnya, makasih udah sabar ngadepin sifat aku yang kadang suka bikin km kecewa, maaf juga sayang kalau aku masih suka ngulangin kesalahan yang sama, aku bakal belajar kok buat jadi lebih baik lagi buat kamu, makasih juga udah bimbing aku jadi pribadi yang lebih baik, aku bersyukur banget punya pacar yang baik, hebat, dan pintar kayak kamu, aku harap tahun ini bisa jadi tahun yang baik buat kamu, semoga semua hal yang lagi kamu usahakan bisa tercapai satu per satu, langkah kamu selalu dipermudah, dan kamu ga pernah kekurangan alasan buat bahagia, semoga di tahun ini kita juga selalu dikelilingi kebahagiaan, hal hal baik selalu datang menghampiri kita, dan kita selalu dikelilingi orang orang baik yang sayang serta peduli sama kita, semoga di tahun ini kita bisa memperbaiki kesalahan di tahun sebelumnya, aku berharap kita bisa bertahan lama tanpa harus ada kata putus ya sayang, jangan tinggalin aku ya sayang, makasih udah bertahan sampai sekarang, iloveyousomuch baby🫶🏻🫶🏻
+                </p>
+
+                <!-- Divider -->
+                <div class="mt-8 pt-6 border-t border-warmgold/15 flex items-center justify-between text-xs text-cream/50">
+                    <span class="font-serif italic text-softgold/80 text-sm">dengan penuh sayang, buat kamu</span>
+                    <span>2026 → 2027 ✨</span>
+                </div>
+            </article>
+
+            <!-- 2.1. OUR TIME TOGETHER COUNTER (Since 28 May 2026) -->
+            <section class="glass-card rounded-3xl p-6 sm:p-7 text-center relative overflow-hidden">
+                <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-24 bg-warmgold/15 rounded-full blur-3xl pointer-events-none"></div>
+                <p class="text-warmgold/80 text-[11px] uppercase tracking-[0.22em] font-medium mb-2 relative z-10">
+                    since 28 mei 2026
+                </p>
+                <div class="flex items-baseline justify-center gap-2 relative z-10">
+                    <span id="daysTogetherCount" class="font-serif text-4xl sm:text-5xl font-bold text-gold-gradient">0</span>
+                    <span class="text-cream/80 text-sm sm:text-base font-light">hari bareng kamu</span>
+                </div>
+                <p class="text-cream/50 text-xs mt-2 font-light relative z-10">
+                    dan masih akan terus nambah sampai tahun-tahun berikutnya 🤍
+                </p>
+            </section>
+
+            <!-- 2.5. 3 SONGS THAT REMIND ME OF YOU (Spotify Mini-Player Cards) -->
+            <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-4 relative overflow-hidden">
+                <!-- Subtle Spotify green ambient glow -->
+                <div class="absolute -top-16 -right-16 w-44 h-44 bg-[#1DB954]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between relative z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#1DB954] animate-pulse"></span>
+                        <h3 class="font-serif text-lg sm:text-xl text-softgold font-medium lowercase tracking-wide">
+                            3 songs that remind me of you
+                        </h3>
+                    </div>
+                    <!-- Minimal Spotify Icon SVG -->
+                    <svg class="w-5 h-5 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.497 17.308c-.215.352-.674.463-1.026.248-2.812-1.718-6.353-2.106-10.522-1.153-.402.092-.803-.16-.895-.562-.092-.402.16-.803.562-.895 4.565-1.043 8.481-.595 11.633 1.336.352.215.463.674.248 1.026zm1.467-3.26c-.271.44-.847.579-1.287.308-3.218-1.978-8.125-2.551-11.931-1.396-.496.15-1.019-.13-1.169-.626-.15-.496.13-1.019.626-1.169 4.351-1.32 9.756-.681 13.453 1.596.44.271.579.847.308 1.287zm.126-3.393c-3.859-2.292-10.228-2.503-13.914-1.384-.592.18-1.219-.154-1.399-.746-.18-.592.154-1.219.746-1.399 4.234-1.285 11.272-1.036 15.706 1.597.532.316.706 1.003.39 1.535-.316.532-1.003.706-1.529.397z"/>
+                    </svg>
+                </div>
+
+                <div class="space-y-3 relative z-10">
+                    <!-- Song 1: Firasat - Marcell -->
+                    <div class="rounded-2xl bg-[#121212]/90 border border-white/10 p-3.5 flex items-center gap-3.5 shadow-inner hover:border-[#1DB954]/30 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1DB954]/30 via-[#1f2937] to-[#090d1a] border border-white/10 flex items-center justify-center shrink-0">
+                            <span class="text-softgold/80 font-serif text-sm font-semibold">01</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-cream font-semibold text-sm sm:text-base truncate leading-tight">Firasat</p>
+                            <p class="text-cream/60 text-xs truncate mt-0.5">Marcell</p>
+                        </div>
+                        <button type="button" class="spotify-sync-btn w-9 h-9 rounded-full bg-[#1DB954]/90 hover:bg-[#1DB954] text-[#090d1a] flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer" aria-label="Toggle music">
+                            <svg class="sync-play w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="sync-pause w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Song 2: Shape of My Heart - Backstreet Boys -->
+                    <div class="rounded-2xl bg-[#121212]/90 border border-white/10 p-3.5 flex items-center gap-3.5 shadow-inner hover:border-[#1DB954]/30 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1DB954]/30 via-[#1f2937] to-[#090d1a] border border-white/10 flex items-center justify-center shrink-0">
+                            <span class="text-softgold/80 font-serif text-sm font-semibold">02</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-cream font-semibold text-sm sm:text-base truncate leading-tight">Shape of My Heart</p>
+                            <p class="text-cream/60 text-xs truncate mt-0.5">Backstreet Boys</p>
+                        </div>
+                        <button type="button" class="spotify-sync-btn w-9 h-9 rounded-full bg-[#1DB954]/90 hover:bg-[#1DB954] text-[#090d1a] flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer" aria-label="Toggle music">
+                            <svg class="sync-play w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="sync-pause w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Song 3: Honeybee - Olivia -->
+                    <div class="rounded-2xl bg-[#121212]/90 border border-white/10 p-3.5 flex items-center gap-3.5 shadow-inner hover:border-[#1DB954]/30 transition-colors">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1DB954]/30 via-[#1f2937] to-[#090d1a] border border-white/10 flex items-center justify-center shrink-0">
+                            <span class="text-softgold/80 font-serif text-sm font-semibold">03</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-cream font-semibold text-sm sm:text-base truncate leading-tight">Honeybee</p>
+                            <p class="text-cream/60 text-xs truncate mt-0.5">Olivia</p>
+                        </div>
+                        <button type="button" class="spotify-sync-btn w-9 h-9 rounded-full bg-[#1DB954]/90 hover:bg-[#1DB954] text-[#090d1a] flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer" aria-label="Toggle music">
+                            <svg class="sync-play w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="sync-pause w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.6. 2027 WISHLIST BERDUA (Interactive Checklist) -->
+            <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softgold font-medium lowercase">
+                            2027 wishlist berdua
+                        </h3>
+                        <p class="text-cream/60 text-xs mt-1 font-light">
+                            semoga satu per satu bisa kita wujudin bareng ya ✨
+                        </p>
+                    </div>
+                    <span class="text-2xl">📝</span>
+                </div>
+
+                <div id="wishlistContainer" class="space-y-2.5 pt-1">
+                    <!-- Populated via JS with localStorage persistence -->
+                </div>
+            </section>
+
+            <!-- 2.7. KUPON / VOUCHER VIRTUAL (LDR Friendly) -->
+            <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softgold font-medium lowercase">
+                            kupon virtual buat kamu
+                        </h3>
+                        <p class="text-cream/60 text-xs mt-1 font-light">
+                            ketuk buat klaim kapan pun kamu mau, tinggal bilang aja 🤍
+                        </p>
+                    </div>
+                    <span class="text-2xl">🎟️</span>
+                </div>
+
+                <div id="couponsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <!-- Populated via JS with localStorage persistence -->
+                </div>
+            </section>
+
+            <!-- 3. INTERACTIVE REPLY BOX ("tulis pesan balik buat aku") -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softgold font-medium lowercase">
+                            tulis pesan balik buat aku
+                        </h3>
+                        <p class="text-cream/60 text-xs sm:text-sm mt-1 font-light">
+                            Tulis harapan, doa, atau balasan tahun baru kamu di sini ya, sayang.
+                        </p>
+                    </div>
+                    <span class="text-2xl">💌</span>
+                </div>
+
+                <!-- Input Form -->
+                <div id="replyForm" class="space-y-4">
+                    <textarea
+                        id="replyInput"
+                        rows="4"
+                        placeholder="ketik pesan atau harapan kamu di sini..."
+                        class="w-full rounded-2xl bg-midnight/60 border border-warmgold/25 focus:border-warmgold/70 focus:ring-2 focus:ring-warmgold/20 text-cream placeholder-cream/35 text-sm sm:text-base p-4 outline-none transition-all resize-none leading-relaxed"
+                    ></textarea>
+
+                    <div class="flex justify-end">
+                        <button
+                            id="saveReplyBtn"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-warmgold to-softgold text-midnight font-semibold text-sm hover:opacity-95 active:scale-95 transition-all shadow-lg shadow-warmgold/20 cursor-pointer lowercase"
+                        >
+                            <span>simpan pesan 🤍</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Glowing Card Note (shown when message exists) -->
+                <div id="savedReplyContainer" class="hidden">
+                    <div class="glow-card rounded-2xl p-5 sm:p-6 space-y-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between border-b border-warmgold/20 pb-3">
+                            <span class="text-xs uppercase tracking-widest text-softgold font-medium flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-softgold animate-pulse"></span>
+                                Pesan dari Kesayanganku
+                            </span>
+                            <span id="savedTimestamp" class="text-[11px] text-cream/45"></span>
+                        </div>
+
+                        <p id="savedReplyText" class="text-cream text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-light"></p>
+
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button
+                                id="editReplyBtn"
+                                class="px-4 py-1.5 rounded-xl border border-warmgold/30 text-softgold text-xs hover:bg-warmgold/15 transition-colors cursor-pointer lowercase"
+                            >
+                                edit
+                            </button>
+                            <button
+                                id="deleteReplyBtn"
+                                class="px-4 py-1.5 rounded-xl border border-rose-400/30 text-rose-300 text-xs hover:bg-rose-500/15 transition-colors cursor-pointer lowercase"
+                            >
+                                hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. FOOTER ACTION BUTTON -->
+            <footer class="pt-4 pb-6 flex flex-col items-center gap-4 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                        id="virtualHugBtn"
+                        class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-warmgold to-softgold text-midnight text-sm font-semibold hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-lg shadow-warmgold/20 lowercase"
+                    >
+                        <span>tap for a virtual hug 🤍</span>
+                    </button>
+                    <button
+                        id="extraFireworksBtn"
+                        class="inline-flex items-center gap-2 px-6 py-3 rounded-full glass-card border-warmgold/40 text-softgold text-sm font-medium hover:bg-warmgold/15 active:scale-95 transition-all cursor-pointer shadow-lg"
+                    >
+                        <span>Nyalakan Kembang Api ✨</span>
+                    </button>
+                </div>
+                <p id="hugMessage" class="text-xs text-softgold/90 font-light opacity-0 transition-opacity duration-500 min-h-[1rem]">
+                    peluk virtual terkirim! jangan lupa makan & jaga kesehatan ya sayang 🤍
+                </p>
+                <p class="text-xs text-cream/35 font-light">
+                    semoga kita selalu bareng sampai tahun-tahun berikutnya 🤍
+                </p>
+            </footer>
+
+        </section>
+    </main>
+
+    <script>
+        /* =========================================================
+           1. STARRY NIGHT SKY & SMOOTH FIREWORKS CANVAS
+        ========================================================= */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = 0;
+        let height = 0;
+        let stars = [];
+        let rockets = [];
+        let particles = [];
+
+        // Soft warm romantic color palettes for fireworks
+        const palettes = [
+            ['#f5dfb3', '#e6c280', '#fff7e6', '#d4a359'], // Warm Gold & Cream
+            ['#ffd6e0', '#ffecf2', '#e6c280', '#fff5f7'], // Soft Blush & Gold
+            ['#d4e4ff', '#f5dfb3', '#ffffff', '#b8d0ff'], // Starlight Blue & Gold
+        ];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.min(Math.floor((width * height) / 7000), 140);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.4 + 0.3,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    twinkleSpeed: Math.random() * 0.015 + 0.005,
+                    direction: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        class Rocket {
+            constructor(targetX, targetY) {
+                this.x = targetX || Math.random() * width * 0.8 + width * 0.1;
+                this.y = height + 10;
+                this.targetY = targetY || Math.random() * (height * 0.45) + height * 0.12;
+                this.speed = Math.random() * 3 + 5.5;
+                this.palette = palettes[Math.floor(Math.random() * palettes.length)];
+                this.exploded = false;
+                this.trail = [];
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 8) this.trail.shift();
+
+                this.y -= this.speed;
+                this.speed *= 0.985;
+
+                if (this.y <= this.targetY || this.speed < 1.2) {
+                    this.explode();
+                    this.exploded = true;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                if (this.trail.length > 0) {
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let p of this.trail) {
+                        ctx.lineTo(p.x, p.y);
+                    }
+                }
+                ctx.strokeStyle = 'rgba(245, 223, 179, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff7e6';
+                ctx.fill();
+            }
+
+            explode() {
+                const count = Math.floor(Math.random() * 35) + 45;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.2 - 0.1);
+                    const velocity = Math.random() * 3.5 + 1.2;
+                    const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+                    particles.push(new Particle(this.x, this.y, angle, velocity, color));
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y, angle, velocity, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.012 + 0.008;
+                this.color = color;
+                this.radius = Math.random() * 1.8 + 0.8;
+                this.gravity = 0.04;
+            }
+
+            update() {
+                this.vx *= 0.975;
+                this.vy *= 0.975;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(this.alpha, 0);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
